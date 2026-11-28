@@ -29,6 +29,8 @@ namespace Pc_parts_lister
         public List<Saveable> boolChecks = new List<Saveable>();
         public List<PossibleParameter> selectedParameters = new List<PossibleParameter>();
         public ObservableCollection<PossibleParameter> possibleParameters = new ObservableCollection<PossibleParameter>();
+
+        public bool isSaving = false;
         public Edit_window(Component komponenta, ObservableCollection<PossibleParameter> impossibleParameters)
         {
             InitializeComponent();
@@ -37,7 +39,7 @@ namespace Pc_parts_lister
 
             possibleParameters = impossibleParameters;
 
-            BuildPanels(possibleParameters);
+            BuildPanels(possibleParameters, true);
 
             MainPicButton.Click += OpenImage_Click;
 
@@ -137,11 +139,14 @@ namespace Pc_parts_lister
 */
         }
 
-        public void BuildPanels(ObservableCollection<PossibleParameter> possibleParameters)
+        public void BuildPanels(ObservableCollection<PossibleParameter> possibleParameters, bool firstRun = false)
         {
             RulesJudge rulesJudge = new RulesJudge();
-            possibleParameters = rulesJudge.EvaluateRules(this.possibleParameters, selectedParameters);
-
+            if (!firstRun)
+            {
+                possibleParameters = rulesJudge.EvaluateRules(this.possibleParameters, selectedParameters);
+            }
+            
             foreach (PossibleParameter parameter in possibleParameters)
             {
                 bool found = false;
@@ -157,7 +162,7 @@ namespace Pc_parts_lister
                     Parameters_Panel.Children.Add(CreatePanel(parameter));
                 }
             }
-
+            
             List<StackPanel> panelsToRemove = new List<StackPanel>();
             foreach (StackPanel panel in Parameters_Panel.Children)
             {
@@ -178,6 +183,53 @@ namespace Pc_parts_lister
             foreach (StackPanel panel in panelsToRemove)
             {
                 Parameters_Panel.Children.Remove(panel);
+            }
+
+            if (firstRun)
+            {
+                foreach (StackPanel panel in Parameters_Panel.Children)
+                {
+                    PossibleParameter senderParameter = panel.Tag as PossibleParameter;
+                    PossibleParameter parameter = new PossibleParameter();
+                    parameter.Name = senderParameter.Name;
+                    parameter.ID = senderParameter.ID;
+                    parameter.type = senderParameter.type;
+                    parameter.parameterRules = senderParameter.parameterRules;
+                    parameter.list = senderParameter.list;
+                    parameter.customWriting = senderParameter.customWriting;
+                    parameter.values = senderParameter.values;
+                    if (panel.Children[1] is ComboBox)
+                    {
+                        ComboBox box = (ComboBox)panel.Children[1];
+                        if (!senderParameter.customWriting)
+                        {
+                            if (box.SelectedItem != null)
+                            {
+                                parameter.Value = box.SelectedItem.ToString();
+                                selectedParameters.Add(parameter);
+                            }
+                        }
+                        else
+                        {
+                            if (box.Text != null && box.Text.Length > 0)
+                            {
+                                parameter.Value = box.Text;
+                                selectedParameters.Add(parameter);
+                            }
+                        }
+                    }
+                    else if (panel.Children[1] is TextBox)
+                    {
+                        TextBox box = (TextBox)panel.Children[1];
+                        if (box.Text != null && box.Text.Length > 0)
+                        {
+                            parameter.Value = box.Text;
+                            selectedParameters.Add(parameter);
+                        }
+                    }
+                }
+                possibleParameters = rulesJudge.EvaluateRules(this.possibleParameters, selectedParameters);
+                BuildPanels(possibleParameters);
             }
         }
 
@@ -209,7 +261,14 @@ namespace Pc_parts_lister
                         if (kparameter.ID == parameter.ID)
                         {
                             found = true;
-                            comboBox.SelectedItem = kparameter.Value;
+                            if (!parameter.customWriting)
+                            {
+                                comboBox.SelectedItem = kparameter.Value;
+                            }
+                            else
+                            {
+                                comboBox.Text = kparameter.Value;
+                            }
                         }
                     }
                     if (parameter.customWriting)
@@ -396,7 +455,7 @@ namespace Pc_parts_lister
                     if (currentParameter.list)
                     {
                         ComboBox comboBox = (ComboBox)panel.Children[1];
-                        if (comboBox.SelectedItem != null)
+                        if (comboBox.SelectedItem != null || currentParameter.customWriting && comboBox.Text != null)
                         {
                             //Clearing the placeholder parameter in favor of the new one
                             Komponenta.parameters.Remove(currentParameter);
@@ -406,7 +465,14 @@ namespace Pc_parts_lister
                             parameter.ID = currentParameter.ID;
                             parameter.Name = currentParameter.Name;
 
-                            parameter.Value = comboBox.SelectedItem.ToString();
+                            if (!currentParameter.customWriting)
+                            {
+                                parameter.Value = comboBox.SelectedItem.ToString();
+                            }
+                            else if (comboBox.Text != null)
+                            {
+                                parameter.Value = comboBox.Text;
+                            }
 
                             Komponenta.parameters.Add(parameter);
                         }
@@ -447,6 +513,7 @@ namespace Pc_parts_lister
                 }
             }
             Komponenta.Description = Description_TextBox.Text;
+            isSaving = true;
             Close();
         }
 
@@ -847,11 +914,14 @@ namespace Pc_parts_lister
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            MessageBoxResult result = MessageBox.Show(Strings.WindowClosingWarning, Strings.Warning, MessageBoxButton.OKCancel, MessageBoxImage.Warning);
-            if (result == MessageBoxResult.Cancel)
+            if (!isSaving)
             {
-                e.Cancel = true;
-                return;
+                MessageBoxResult result = MessageBox.Show(Strings.WindowClosingWarning, Strings.Warning, MessageBoxButton.OKCancel, MessageBoxImage.Warning);
+                if (result == MessageBoxResult.Cancel)
+                {
+                    e.Cancel = true;
+                    return;
+                }
             }
         }
 
