@@ -1,10 +1,10 @@
 ﻿using Pc_parts_lister;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -24,13 +24,16 @@ namespace Pc_parts_lister
         public Component Komponenta { get; }
 
         public List<Saveable> boolChecks = new List<Saveable>();
+        public ObservableCollection<PossibleParameter> possibleParameters;
 
-        public DetailWindow(Component komponenta)
+        public DetailWindow(Component komponenta, ObservableCollection<PossibleParameter> PossibleParameters)
         {
             InitializeComponent();
 
             Komponenta = komponenta;
             DataContext = Komponenta;
+
+            possibleParameters = PossibleParameters;
 
             MarkDownRenderer markDownRenderer = new MarkDownRenderer();
 
@@ -79,7 +82,20 @@ namespace Pc_parts_lister
             panel.Orientation = Orientation.Horizontal;
             panel.Tag = parameter;
             panel.Margin = new Thickness(10, 0, 0, 0);
-            textBlock.Text = ($"{ parameter.Name}: {parameter.Value}");
+            foreach (PossibleParameter possibleParameter in possibleParameters)
+            {
+                if (possibleParameter.ID == parameter.ID)
+                {
+                    if (possibleParameter.intSufix != null && possibleParameter.intSufix.Length > 0)
+                    {
+                        textBlock.Text = ($"{parameter.Name}: {parameter.Value} {possibleParameter.intSufix}");
+                    }
+                    else
+                    {
+                        textBlock.Text = ($"{parameter.Name}: {parameter.Value}");
+                    }
+                }
+            }
             textBlock.FontWeight = FontWeights.Bold;
             textBlock.FontSize = 20;
             panel.Children.Add(textBlock);

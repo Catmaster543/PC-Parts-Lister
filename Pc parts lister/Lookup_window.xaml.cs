@@ -542,7 +542,7 @@ namespace Pc_parts_lister
         {
             if (sender is Button button && button.DataContext is Component komponenta)
             {
-                DetailWindow Dwindow = new DetailWindow(komponenta);
+                DetailWindow Dwindow = new DetailWindow(komponenta, PossibleParameters);
                 Dwindow.ShowDialog();
             }
         }
