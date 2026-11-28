@@ -27,6 +27,7 @@ namespace Pc_parts_lister
     {
         public Component Komponenta { get; set; }
         public List<Saveable> boolChecks = new List<Saveable>();
+        public List<PossibleParameter> selectedParameters = new List<PossibleParameter>();
         public ObservableCollection<PossibleParameter> possibleParameters = new ObservableCollection<PossibleParameter>();
         public Edit_window(Component komponenta, ObservableCollection<PossibleParameter> impossibleParameters)
         {
@@ -36,11 +37,7 @@ namespace Pc_parts_lister
 
             possibleParameters = impossibleParameters;
 
-            foreach (PossibleParameter possibleParameter in possibleParameters)
-            {
-                StackPanel panel = CreatePanel(possibleParameter);
-                Parameters_Panel.Children.Add(panel);
-            }
+            BuildPanels(possibleParameters);
 
             MainPicButton.Click += OpenImage_Click;
 
@@ -140,6 +137,50 @@ namespace Pc_parts_lister
 */
         }
 
+        public void BuildPanels(ObservableCollection<PossibleParameter> possibleParameters)
+        {
+            RulesJudge rulesJudge = new RulesJudge();
+            possibleParameters = rulesJudge.EvaluateRules(this.possibleParameters, selectedParameters);
+
+            foreach (PossibleParameter parameter in possibleParameters)
+            {
+                bool found = false;
+                foreach (StackPanel panel in Parameters_Panel.Children)
+                {
+                    if (panel.Tag == parameter)
+                    {
+                        found = true;
+                    }
+                }
+                if (!found)
+                {
+                    Parameters_Panel.Children.Add(CreatePanel(parameter));
+                }
+            }
+
+            List<StackPanel> panelsToRemove = new List<StackPanel>();
+            foreach (StackPanel panel in Parameters_Panel.Children)
+            {
+                bool found = false;
+                foreach (PossibleParameter possibleParameter in possibleParameters)
+                {
+                    if (panel.Tag == possibleParameter)
+                    {
+                        found = true;
+                    }
+                }
+                if (!found)
+                {
+                    panelsToRemove.Add(panel);
+                }
+            }
+
+            foreach (StackPanel panel in panelsToRemove)
+            {
+                Parameters_Panel.Children.Remove(panel);
+            }
+        }
+
         public StackPanel CreatePanel(PossibleParameter parameter)
         {
             StackPanel panel = new StackPanel();
@@ -160,6 +201,8 @@ namespace Pc_parts_lister
                     comboBox.Margin = new Thickness(10, 0, 0, 0);
                     comboBox.BorderThickness = new Thickness(0);
                     comboBox.FontSize = 20;
+                    comboBox.Tag = parameter;
+                    
                     bool found = false;
                     foreach (Parameter kparameter in Komponenta.parameters)
                     {
@@ -176,6 +219,8 @@ namespace Pc_parts_lister
                         comboBox.MinWidth = 15;
                     }
 
+                    comboBox.SelectionChanged += Panel_Updated;
+
                     panel.Children.Add(comboBox);
                 }
                 else
@@ -186,6 +231,7 @@ namespace Pc_parts_lister
                     textBox.MinWidth = 15;
                     textBox.FontSize = 20;
                     textBox.Tag = parameter;
+                    textBox.TextChanged += Panel_Updated;
 
                     panel.Children.Add(textBox);
                 }
@@ -220,6 +266,8 @@ namespace Pc_parts_lister
                     }
                 }
 
+                box.SelectionChanged += Panel_Updated;
+
                 panel.Children.Add(box);
 
                 if (parameter.intSufix != null)
@@ -235,6 +283,57 @@ namespace Pc_parts_lister
                 return panel;
             }
             else return null;
+        }
+
+        private void Panel_Updated(object sender, EventArgs e)
+        {
+            FrameworkElement element = sender as FrameworkElement;
+            PossibleParameter senderParameter = element.Tag as PossibleParameter;
+            PossibleParameter parameter = new PossibleParameter();
+            parameter.Name = senderParameter.Name;
+            parameter.ID = senderParameter.ID;
+            parameter.type = senderParameter.type;
+            parameter.parameterRules = senderParameter.parameterRules;
+            parameter.list = senderParameter.list;
+            parameter.customWriting = senderParameter.customWriting;
+            parameter.values = senderParameter.values;
+            if (sender is ComboBox)
+            {
+                ComboBox comboBox = sender as ComboBox;
+                if (comboBox.SelectedItem != null && comboBox.SelectedItem.ToString().Length > 0)
+                {
+                    parameter.Value = comboBox.SelectedItem.ToString();
+                }
+                else
+                {
+                    return;
+                }
+            }
+            else if (sender is TextBox)
+            {
+                TextBox textBox = sender as TextBox;
+                parameter.Value = textBox.Text;
+            }
+            bool found = false;
+            PossibleParameter pParaToRemove = new PossibleParameter();
+            foreach (PossibleParameter pParameter in selectedParameters)
+            {
+                if (pParameter.ID == parameter.ID)
+                {
+                    pParaToRemove = pParameter;
+                    found = true;
+                }
+            }
+            if (found)
+            {
+                selectedParameters.Remove(pParaToRemove);
+                selectedParameters.Add(parameter);
+            }
+            else
+            {
+                selectedParameters.Add(parameter);
+            }
+            BuildPanels(possibleParameters);
         }
 
         private void Check_Int_Validation(Object sender, RoutedEventArgs e)
