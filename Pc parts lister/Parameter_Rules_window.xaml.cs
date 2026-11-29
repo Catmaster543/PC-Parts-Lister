@@ -49,7 +49,7 @@ namespace Pc_parts_lister
             Parameter_ComboBox.ItemsSource = possibleParameters;
             Parameter_ComboBox.DisplayMemberPath = "Name";
 
-            
+            Value_ComboBox.AddHandler(TextBox.TextChangedEvent, new TextChangedEventHandler(ValueComboBox_TextChanged));
 
             DataContext = this;
         }
@@ -96,6 +96,7 @@ namespace Pc_parts_lister
         public void ParameterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             ComboBox box = (ComboBox)sender;
+
             if (box.SelectedItem != null)
             {
                 ParameterRule newRule = ValuesListBox.SelectedItem as ParameterRule;
@@ -120,7 +121,14 @@ namespace Pc_parts_lister
 
                     if (newRule.value != null && newRule.value.Length > 0)
                     {
-                        Value_ComboBox.SelectedItem = newRule.value;
+                        if (selectedParameter.customWriting)
+                        {
+                            Value_ComboBox.Text = newRule.value;
+                        }
+                        else
+                        {
+                            Value_ComboBox.SelectedItem = newRule.value;
+                        }
                     }
                     
                     Value_ComboBox.Tag = selectedParameter;
@@ -148,7 +156,23 @@ namespace Pc_parts_lister
             ParameterRule rule = ValuesListBox.SelectedItem as ParameterRule;
             if (rule.dependentParameter.type == Parameter.Type.String)
             {
-                rule.value = box.SelectedItem.ToString();
+                if (box.SelectedItem != null)
+                {
+                    rule.value = box.SelectedItem.ToString();
+                }
+            }
+        }
+
+        public void ValueComboBox_TextChanged(Object sender, EventArgs e)
+        {
+            ComboBox box = (ComboBox)sender;
+            ParameterRule rule = ValuesListBox.SelectedItem as ParameterRule;
+            if (rule.dependentParameter.type == Parameter.Type.String)
+            {
+                if (box.Text != null && box.Text.Length > 0)
+                {
+                    rule.value = box.Text;
+                }
             }
         }
 

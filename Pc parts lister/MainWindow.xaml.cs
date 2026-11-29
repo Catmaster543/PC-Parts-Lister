@@ -260,34 +260,34 @@ namespace Pc_parts_lister
                 //Check if the parameter EVEN has rules
                 if (possibleParameter.parameterRules != null && possibleParameter.parameterRules.Count > 0)
                 {
+                    int foundRules = 0;
                     //Foreach parameter rule within the currently checked parameter
                     foreach (ParameterRule parameterRule in possibleParameter.parameterRules)
                     {
-                        //If the dependent parameter is equal to the currently checked parameter
-                        //if (parameterRule.dependentParameter == possibleParameter)
-                        //{
-                            //Checking if the parameter rule has a set value that it needs
-                            if (parameterRule.value != null && parameterRule.value.Length != 0)
+                        if (parameterRule.value != null && parameterRule.value.Length != 0)
+                        {
+                            foreach (PossibleParameter selectedParameter in selectedParameters)
                             {
-                                foreach (PossibleParameter selectedParameter in selectedParameters)
+                                //Checking if the parameter value matches the one of selected ones
+                                if (selectedParameter.ID == parameterRule.dependentParameter.ID)
                                 {
-                                    //Checking if the parameter value matches the one of selected ones
-                                    if (selectedParameter.ID == parameterRule.dependentParameter.ID)
+                                    if (selectedParameter.Value == parameterRule.value && !returnParameters.Contains(selectedParameter))
                                     {
-                                        if (selectedParameter.Value == parameterRule.value && !returnParameters.Contains(selectedParameter))
-                                        {
-                                            foundDependent = true;
-                                            returnParameters.Add(possibleParameter);
-                                        }
+                                        foundDependent = true;
+                                        foundRules++;
                                     }
-                                } 
-                            }
-                            else
-                            {
-                                foundDependent = true;
-                                returnParameters.Add(possibleParameter);
-                            }
-                        //}
+                                }
+                            } 
+                        }
+                        else
+                        {
+                            foundDependent = true;
+                            foundRules++;
+                        }
+                    }
+                    if (foundRules == possibleParameter.parameterRules.Count)
+                    {
+                        returnParameters.Add(possibleParameter);
                     }
                 }
                 else
