@@ -338,10 +338,6 @@ namespace Pc_parts_lister
             Version newVersion = new Version(newVersionS);
             Version currentVersion = new Version(1, 1, 0);
 
-            updatePanel.Visibility = Visibility.Visible;
-            updateRun.Text = newVersion.ToString();
-            updateHyperlink.NavigateUri = new Uri(jsonDoc.RootElement.GetProperty("html_url").ToString());
-
             if (currentVersion.CompareTo(newVersion) < 0)
             {
                 //Current version is older than published release - aka. update time
