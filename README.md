@@ -6,6 +6,10 @@
 **To run, just unzip the file and run the .exe inside the zip.**
 In case of microsoft smart-screen blocking the app from running, click on "more" and then "run anyway". I promise there is nothing sketchy going on, this warning is caused by digital signature not being present and the reason it's missing, is due to it being a bit costly thing to own.
 
+## Updating
+Up until the version `1.1.0` you have to check the releases yourself, but from this version you'll now get a visible "Update available" bar on top of the main window, so you don't have to constantly check!
+Note: The app will only re-direct you to the latest release download page, it will NOT install anything!
+
 # Add, View in Detail and Edit your components!
 This app allows you to **create**
 **View in Detail**
@@ -129,12 +133,16 @@ Or just **delete** a value entirely, by clicking the red x next to it.
 Now if you get tired of some parameter, no longer use it, or just don't want it, you can **get rid of them**.
 Just **press the "Delete" button** in the parameters list and it's gone for good.
 
+## Set custom parameter rules
+Imagine you have a parameter such as VRAM. VRAM is something only a gpu has, so what you can do is **set a rule**. In this case, you can set a rule of parameter being "Type" and the value being "GPU". But not to worry, you don't have to use the pre-fixed values, as the rules have the expansion system fully integrated in them, so you can use your own parameters and values that you make! The rules work as an "AND" statement for each rule you add. For now there's not a way to change this yet.
+These rules are wired everywhere, where they are needed; the Add part window and the Edit window!
+
 # Languages
-**Newly introduced** you can switch out the language between:
+You can switch out the language between:
 - **English**
 - **Čeština**
 
-(What an insane amount of choices, I know). If you know any other language and would want to I would love to add more languages! So be sure to let me know in some way if you'd want to add in a bit of your own work.
+(What an insane amount of choices, I know). If you know any other language and would want to contribute I would love to add more languages! So be sure to let me know in some way if you'd want to add in a bit of your own work and make other life better!
 
 # Technicalities
 ## Components and Parameters saving
@@ -161,5 +169,5 @@ It mainly revolves around expandibility and being dynamic. I've introduced this 
 - **RAM** - I've never managed to use more than 250 MB at once, so that should do.
 
 ## AI usage declaration
-**This README has NOT BEEN WRITTEN BY AI! Please refer to the top chunk if you happen to think otherwise, there are timelapses of ME writing the README manually!** To my knowledge, pretty much **no AI** has been directly used in the making of this project.
+**This README has NOT BEEN WRITTEN BY AI! Please refer to my lapse page, there are timelapses of ME writing the README manually!** To my knowledge, pretty much **no AI** has been directly used in the making of this project.
 The only exception to this being my silly questions forwarded towards few AI models, but never anything specific to this project, moreover to explain some terms in XAML a little closer, but once again, only in general terms, not specific to this project.
