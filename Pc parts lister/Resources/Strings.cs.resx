@@ -342,4 +342,7 @@
   <data name="Parameter" xml:space="preserve">
     <value>Parametr</value>
   </data>
+  <data name="NewVersionAvailable" xml:space="preserve">
+    <value>Je dostupná nová verze aplikace:</value>
+  </data>
 </root>

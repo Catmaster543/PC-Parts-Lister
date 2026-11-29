@@ -448,6 +448,15 @@ namespace Pc_parts_lister.Resources {
         }
         
         /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný A new version of the app is available: .
+        /// </summary>
+        public static string NewVersionAvailable {
+            get {
+                return ResourceManager.GetString("NewVersionAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Vyhledá lokalizovaný řetězec podobný No photo selected..
         /// </summary>
         public static string NoCompPhoto {

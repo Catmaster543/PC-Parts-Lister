@@ -342,4 +342,7 @@
   <data name="Parameter" xml:space="preserve">
     <value>Parameter</value>
   </data>
+  <data name="NewVersionAvailable" xml:space="preserve">
+    <value>A new version of the app is available: </value>
+  </data>
 </root>

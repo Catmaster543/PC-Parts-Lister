@@ -4,9 +4,12 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Runtime.CompilerServices;
+using System.Runtime.Remoting.Messaging;
 using System.Security.Policy;
 using System.Text;
 using System.Text.Json;
@@ -37,6 +40,11 @@ namespace Pc_parts_lister
 
             PossibleParameters = new ObservableCollection<PossibleParameter>();
             PossibleParameters = DataStorage.LoadParameters();
+
+            Update_Panel.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#ffff0070"));
+
+            Updater updater = new Updater();
+            updater.CheckUpdate(Update_Panel, Version_Run, UpdateLink_Hyperlink);
 
             DataContext = this;
         }
@@ -73,6 +81,11 @@ namespace Pc_parts_lister
         {
             Settings_window settings_window = new Settings_window();
             settings_window.Show();
+        }
+
+        private void UpdateLink_ReqNav(object sender, RoutedEventArgs e)
+        {
+            Console.WriteLine("Clicked the link");
         }
     }
 
@@ -304,13 +317,49 @@ namespace Pc_parts_lister
         } 
     }
 
+    public class Updater
+    {
+        HttpClient httpClient = new HttpClient();
+
+        public async Task CheckUpdate(StackPanel updatePanel, Run updateRun, Hyperlink updateHyperlink)
+        {
+            httpClient.DefaultRequestHeaders.Add("User-Agent", "User-Agent");
+            var result = await httpClient.GetAsync("https://api.github.com/repos/Catmaster543/PC-Parts-Lister/releases/latest");
+            HttpResponseMessage response = result;
+            Console.WriteLine(response.IsSuccessStatusCode);
+            string output = await response.Content.ReadAsStringAsync();
+            JsonDocument jsonDoc = JsonDocument.Parse(output);
+            Console.WriteLine(jsonDoc.RootElement.GetProperty("tag_name"));
+            string newVersionS = jsonDoc.RootElement.GetProperty("tag_name").ToString();
+            newVersionS = newVersionS.Substring(1);
+            Version newVersion = new Version(newVersionS);
+            Version currentVersion = new Version(1, 1, 0);
+
+            if (currentVersion.CompareTo(newVersion) < 0)
+            {
+                //Current version is older than published release - aka. update time
+                updatePanel.Visibility = Visibility.Visible;
+                updateRun.Text = newVersion.ToString();
+                updateHyperlink.NavigateUri = new Uri(jsonDoc.RootElement.GetProperty("html_url").ToString());
+            }
+            else if (currentVersion.CompareTo(newVersion) == 0)
+            {
+                //Current version is the same as the published release
+            }
+            else if (currentVersion.CompareTo(newVersion) > 0)
+            {
+                //Current version is newer than the published release
+            }
+        }
+    }
+
     public static class DataStorage
     {
         private static string FolderPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Pc_Parts_Lister");
 
         private static string ComponentFilePath = System.IO.Path.Combine(FolderPath, "components.json");
         private static string ParametersFilePath = System.IO.Path.Combine(FolderPath, "parameters.json");
-
+        
         public static void SaveComponents(IEnumerable<Component> components)
         {
             Directory.CreateDirectory(FolderPath);

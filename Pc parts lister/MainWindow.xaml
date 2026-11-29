@@ -19,19 +19,39 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="{x:Static properties:Strings.AddComponent}" HorizontalAlignment="Center" FontWeight="Bold" FontSize="36" Foreground="#FF3C3C3C" VerticalAlignment="Top" Grid.Column="0"/>
-        <Button Click="Pridat" Height="300" Width="300" BorderThickness="0,0,0,0" FontWeight="Bold" FontSize="36" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="0">
-            <Button.Background>
-                <ImageBrush ImageSource="/add_button.png"/>
-            </Button.Background>
-        </Button>
+        <StackPanel Grid.ColumnSpan="2">
+            <StackPanel Visibility="Collapsed" Name="Update_Panel" Height="20" Orientation="Horizontal" VerticalAlignment="Top">
+                <TextBlock Name="Update_TextBlock" Text="{x:Static properties:Strings.NewVersionAvailable}" FontWeight="Bold" FontSize="16"/>
+                <TextBlock Name="UpdateLink_TextBlock" Margin="10,0,0,0" FontWeight="Bold" FontSize="16">
+                    <Hyperlink Name="UpdateLink_Hyperlink" RequestNavigate="UpdateLink_ReqNav">
+                        <Run Name="Version_Run" Text="Null"/>
+                    </Hyperlink>
+                </TextBlock>
+            </StackPanel>
 
-        <TextBlock Text="{x:Static properties:Strings.FindComponent}" HorizontalAlignment="Center" FontWeight="Bold" FontSize="36" Foreground="#FF3C3C3C" VerticalAlignment="Top" Grid.Column="1"/>
-        <Button Click="Hledat" Height="300" Width="300" BorderThickness="0,0,0,0" FontWeight="Bold" FontSize="36" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1">
-            <Button.Background>
-                <ImageBrush ImageSource="/search_button.png"/>
-            </Button.Background>
-        </Button>
+            <Grid Grid.ColumnSpan="2" Height="Auto">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{x:Static properties:Strings.AddComponent}" HorizontalAlignment="Center" FontWeight="Bold" FontSize="36" Foreground="#FF3C3C3C" VerticalAlignment="Top" Grid.Column="0"/>
+                    <Button Click="Pridat" Height="300" Width="300" BorderThickness="0,0,0,0" FontWeight="Bold" FontSize="36" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="0">
+                        <Button.Background>
+                            <ImageBrush ImageSource="/add_button.png"/>
+                        </Button.Background>
+                    </Button>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="{x:Static properties:Strings.FindComponent}" HorizontalAlignment="Center" FontWeight="Bold" FontSize="36" Foreground="#FF3C3C3C" VerticalAlignment="Top" Grid.Column="1"/>
+                    <Button Click="Hledat" Height="300" Width="300" BorderThickness="0,0,0,0" FontWeight="Bold" FontSize="36" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Column="1">
+                        <Button.Background>
+                            <ImageBrush ImageSource="/search_button.png"/>
+                        </Button.Background>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
 
         <StackPanel Grid.Row="1">
             <TextBlock Text="{x:Static properties:Strings.Parameters}" HorizontalAlignment="Center" FontWeight="Bold" FontSize="24" Foreground="#FF3C3C3C"/>
