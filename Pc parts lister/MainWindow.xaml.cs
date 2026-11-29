@@ -83,9 +83,12 @@ namespace Pc_parts_lister
             settings_window.Show();
         }
 
-        private void UpdateLink_ReqNav(object sender, RoutedEventArgs e)
+        private void UpdateLink_ReqNav(object sender, RequestNavigateEventArgs e)
         {
-            Console.WriteLine("Clicked the link");
+            ProcessStartInfo processStartInfo = new ProcessStartInfo(e.Uri.ToString());
+            processStartInfo.UseShellExecute = true;
+            Console.WriteLine("Opening the latest release..");
+            Process.Start(processStartInfo);
         }
     }
 
@@ -334,6 +337,10 @@ namespace Pc_parts_lister
             newVersionS = newVersionS.Substring(1);
             Version newVersion = new Version(newVersionS);
             Version currentVersion = new Version(1, 1, 0);
+
+            updatePanel.Visibility = Visibility.Visible;
+            updateRun.Text = newVersion.ToString();
+            updateHyperlink.NavigateUri = new Uri(jsonDoc.RootElement.GetProperty("html_url").ToString());
 
             if (currentVersion.CompareTo(newVersion) < 0)
             {
